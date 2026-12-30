@@ -1,0 +1,39 @@
+# darkghost-engine
+
+Public read-only engine hosting for **DARK GHOST**.
+
+Only public engine payloads and their SHA-256 manifests are stored here. No
+tokens, signing keys, keystores, source code or user data belong in this repo.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `manifest.json` | Release channel (channel `0`) manifest |
+| `darkghost` | Release engine executable |
+| `test/manifest.json` | Test / v2 channel (channel `1`) manifest |
+| `test/UserRatV2` | Test / v2 channel engine executable |
+
+## Manifest schema
+
+```json
+{
+  "engineUrl": "https://raw.githubusercontent.com/ffemon11boos-beep/darkghost-engine/main/darkghost",
+  "engineSha256": "<lowercase sha256 of the engine file>"
+}
+```
+
+Optional fields supported by the client: `apkSha256` (bind a build to a
+specific APK) and `engineB64` (inline base64 engine, when `engineUrl` is
+omitted).
+
+## Updating the engine
+
+1. Replace `darkghost` (and `test/UserRatV2` for the test channel).
+2. Update `engineSha256` in `manifest.json` / `test/manifest.json` to the new
+   file's lowercase SHA-256.
+3. Commit and push to `main`.
+
+The client enforces HTTPS, an exact allowlist for this repository's raw URLs,
+and a SHA-256 match before staging the engine. The engine also re-fetches this
+manifest at runtime to verify its own digest.
