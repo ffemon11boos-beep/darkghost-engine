@@ -37,3 +37,9 @@ omitted).
 The client enforces HTTPS, an exact allowlist for this repository's raw URLs,
 and a SHA-256 match before staging the engine. The engine also re-fetches this
 manifest at runtime to verify its own digest.
+
+## Raw CDN cache
+
+`raw.githubusercontent.com` serves files with `cache-control: max-age=300`
+(5 minutes). After pushing a new engine + manifest, wait up to five minutes
+before testing so both files update together.
