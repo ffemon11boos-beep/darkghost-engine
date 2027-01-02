@@ -38,6 +38,29 @@ The client enforces HTTPS, an exact allowlist for this repository's raw URLs,
 and a SHA-256 match before staging the engine. The engine also re-fetches this
 manifest at runtime to verify its own digest.
 
+## Signed engine policy (server-side verification via GitHub Actions)
+
+Newer DARK GHOST builds do **not** trust `manifest.json` directly. They fetch
+`policy.json` and verify its ECDSA P-256 signature against a public key pinned
+in the app. The matching private key exists only as the repository secret
+`DG_POLICY_SIGNING_KEY`; it is never committed here.
+
+- `policy.src.json` — human-editable policy source (engine URL + SHA-256 for
+  each channel, `minVersionCode`, `blockedVersionCodes`).
+- `.github/workflows/sign-policy.yml` — on every push to `policy.src.json`
+  (or manual dispatch), signs the exact source bytes with the secret key and
+  commits `policy.json` (`{"payload": "<base64>", "signature": "<hex DER>"}`).
+- `policy.json` — signed policy fetched and verified by the client.
+
+To update the engine or retire a build, edit `policy.src.json`, commit and
+push, and wait for the workflow to commit the new signed `policy.json`.
+`manifest.json` / `test/manifest.json` remain for older clients and for the
+engine's own runtime digest probe; keep them in sync with the policy values.
+
+The client refuses engine download/launch if `policy.json` is missing, its
+signature is invalid, the current versionCode is below `minVersionCode`, or
+its versionCode is in `blockedVersionCodes`.
+
 ## Raw CDN cache
 
 `raw.githubusercontent.com` serves files with `cache-control: max-age=300`
