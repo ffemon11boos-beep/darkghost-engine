@@ -5,7 +5,8 @@
   "channels": {
     "0": {
       "engineUrl": "https://raw.githubusercontent.com/ffemon11boos-beep/darkghost-engine/main/darkghost",
-      "engineSha256": "381f57d669330ac97ba11986f391332768ecbb905684b9a9893746af8eed8017"
+      "engineSha256": "381f57d669330ac97ba11986f391332768ecbb905684b9a9893746af8eed8017",
+      "apkSha256": "77bf0a68312cb28c225408b73f6951d656b2a719c62a5aebdc21418bfe7d859c"
     },
     "1": {
       "engineUrl": "https://raw.githubusercontent.com/ffemon11boos-beep/darkghost-engine/main/test/UserRatV2",

@@ -66,3 +66,16 @@ its versionCode is in `blockedVersionCodes`.
 `raw.githubusercontent.com` serves files with `cache-control: max-age=300`
 (5 minutes). After pushing a new engine + manifest, wait up to five minutes
 before testing so both files update together.
+
+## Release channel APK binding
+
+Channel `0` (`darkghost`) is the production release channel. Its signed policy
+entry also carries `apkSha256`: the client hashes its own installed base APK
+(`ApplicationInfo.sourceDir`) and refuses to download/launch the engine when
+the hash does not match the signed policy. Repackaged or modified APKs are
+therefore rejected server-side with `APK_TAMPER` even if the local signature
+check were bypassed. Channel `1` stays unbound for development/test APKs.
+
+The official DARK GHOST v4.0.0 release uses this binding; any future release
+APK must update `channels."0".apkSha256` in `policy.src.json` together with the
+new APK.
