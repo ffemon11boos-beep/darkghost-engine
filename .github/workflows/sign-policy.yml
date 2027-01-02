@@ -1,0 +1,91 @@
+name: Sign engine policy
+
+on:
+  push:
+    paths:
+      - policy.src.json
+      - .github/workflows/sign-policy.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sign policy with repository secret
+        env:
+          DG_POLICY_SIGNING_KEY: ${{ secrets.DG_POLICY_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import pathlib
+          import subprocess
+          import tempfile
+
+          src = pathlib.Path("policy.src.json").read_bytes()
+          json.loads(src)  # must be valid JSON
+
+          key = os.environ.get("DG_POLICY_SIGNING_KEY", "")
+          if not key.strip():
+              raise SystemExit("DG_POLICY_SIGNING_KEY secret is not configured")
+
+          key_path = None
+          sig_path = None
+          pub_path = None
+          try:
+              fd, key_path = tempfile.mkstemp(prefix="dgkey-", suffix=".pem")
+              os.write(fd, key.encode("utf-8"))
+              os.close(fd)
+              os.chmod(key_path, 0o600)
+              sig_path = key_path + ".sig"
+              pub_path = key_path + ".pub.pem"
+              subprocess.run(
+                  ["openssl", "dgst", "-sha256", "-sign", key_path,
+                   "-out", sig_path, "policy.src.json"],
+                  check=True,
+              )
+              subprocess.run(
+                  ["openssl", "ec", "-in", key_path, "-pubout", "-out", pub_path],
+                  check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+              )
+              subprocess.run(
+                  ["openssl", "dgst", "-sha256", "-verify", pub_path,
+                   "-signature", sig_path, "policy.src.json"],
+                  check=True,
+              )
+              sig = pathlib.Path(sig_path).read_bytes()
+          finally:
+              for p in (key_path, sig_path, pub_path):
+                  if p and os.path.exists(p):
+                      os.unlink(p)
+
+          envelope = {
+              "payload": base64.b64encode(src).decode("ascii"),
+              "signature": sig.hex(),
+          }
+          pathlib.Path("policy.json").write_text(json.dumps(envelope, indent=2) + "\n")
+          print("signed policy.src.json bytes:", len(src), "sig bytes:", len(sig))
+          PY
+
+      - name: Commit signed policy
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add policy.json
+          if git diff --cached --quiet; then
+            echo "policy.json unchanged"
+          else
+            git commit -m "Update signed engine policy"
+            git push
+          fi

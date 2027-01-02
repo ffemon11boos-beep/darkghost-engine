@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "minVersionCode": 9,
+  "blockedVersionCodes": [],
+  "channels": {
+    "0": {
+      "engineUrl": "https://raw.githubusercontent.com/ffemon11boos-beep/darkghost-engine/main/darkghost",
+      "engineSha256": "558f2784b2a3f4f258c20a5154dad9a1dfcec5035d3608413779895f2bc6706c"
+    },
+    "1": {
+      "engineUrl": "https://raw.githubusercontent.com/ffemon11boos-beep/darkghost-engine/main/test/UserRatV2",
+      "engineSha256": "558f2784b2a3f4f258c20a5154dad9a1dfcec5035d3608413779895f2bc6706c"
+    }
+  }
+}
